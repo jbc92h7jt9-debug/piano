@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Piano facile</title><meta name="theme-color" content="#24455c"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* ===== Thème ===== */
+:root{--bg:#eef1f4;--card:#fff;--ink:#17262f;--mut:#56656e;--acc:#24455c;--r:#1f5fa8;--l:#a8561a;--hl:#ffe7a0;font-size:calc(17px*var(--z,1))}
+@media(prefers-color-scheme:dark){:root{--bg:#121a1f;--card:#1c272e;--ink:#eaf0f3;--mut:#a6b4bc;--acc:#8fc1e0;--r:#5fa0e8;--l:#e09050;--hl:#5c4a10}}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.55 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) .7rem env(safe-area-inset-bottom)}
+h1{font-size:1.5rem;margin:.7rem 0 .2rem}h2{font-size:1.1rem;margin:0 0 .4rem}
+main{display:grid;gap:.8rem;max-width:1200px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:1fr 1fr}#play{grid-column:1/-1}}
+section{background:var(--card);border-radius:14px;padding:.9rem}
+button,select,input{font:inherit;min-height:44px;color:inherit}
+button{border:2px solid var(--acc);background:transparent;border-radius:10px;padding:.2rem .8rem;cursor:pointer}
+button.p,button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+select,input[type=number],input[type=text]{border:1px solid var(--mut);border-radius:8px;background:var(--card);padding:0 .4rem}
+input[type=number]{width:4.2rem}
+:focus-visible{outline:3px solid var(--l);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.mut{color:var(--mut);font-size:.92rem}
+#imgBox{max-height:55vh;overflow:auto;border:1px dashed var(--mut);border-radius:8px;text-align:center;padding:.4rem}
+#img{display:block;margin:auto}
+#steps{display:flex;gap:.3rem;overflow-x:auto;padding:.3rem 0}
+.st{min-width:3.2rem;font-size:.8rem;line-height:1.2;padding:.2rem}.st.cur{background:var(--hl);color:var(--ink)}
+#kbWrap{overflow-x:auto;margin:.6rem 0}#kb{position:relative;height:10rem}
+.k{position:absolute;top:0;border:1px solid #777;border-radius:0 0 8px 8px;padding:0 0 .3rem;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.72rem;line-height:1.1;min-height:0}
+.w{background:#fdfdfb;color:#222;height:100%}.b{background:#1d1d1d;color:#fff;height:60%;z-index:2;border-color:#000}
+.k.r{background:var(--r);color:#fff}
+.k.l{background:var(--l);color:#fff;background-image:repeating-linear-gradient(45deg,transparent 0 7px,rgba(255,255,255,.35) 7px 10px)}
+.k.hit{outline:4px solid var(--hl);outline-offset:-4px}
+.k b{font-size:.95rem}
+#info{font-size:1.05rem;min-height:3em}
+#staff{max-width:100%;color:var(--ink)}
+.sr{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<header><h1>Piano facile</h1>
+<p class="mut">Apprenez un morceau touche par touche. Vos photos et vos morceaux restent sur cet appareil : rien n’est envoyé sur Internet.</p></header>
+<main>
+<!-- ===== 1. Partition ===== -->
+<section aria-labelledby="h1s"><h2 id="h1s">1. Votre partition</h2>
+<div class="row"><button id="bCam" class="p">Prendre une photo</button><button id="bFile">Importer une image</button>
+<input id="fCam" type="file" accept="image/*" capture="environment" hidden><input id="fFile" type="file" accept="image/*" hidden></div>
+<div id="imgBox"><img id="img" alt="Photo de la partition" hidden><p id="noImg" class="mut">Aucune image. Vous pouvez aussi essayer le morceau de démonstration plus bas.</p></div>
+<div class="row"><button id="bRot">Tourner d’un quart</button>
+<label>Contraste <input id="con" type="range" min="1" max="3" step=".1" value="1.4"></label>
+<label>Zoom <input id="zoom" type="range" min="50" max="300" value="100"></label></div>
+<details><summary>Pourquoi les notes ne sont-elles pas lues automatiquement ?</summary>
+<p class="mut">Une photo floue, inclinée ou mal éclairée suffit à tromper un logiciel de lecture de partition, et une erreur passée inaperçue vous ferait apprendre une fausse note. Cette version vous fait donc saisir les notes en vous guidant, la photo sous les yeux. Conseils : photographiez à plat, en pleine lumière, sans ombre, une ligne entière nette.</p></details>
+</section>
+
+<!-- ===== 2. Notes ===== -->
+<section aria-labelledby="h2s"><h2 id="h2s">2. Les notes du morceau</h2>
+<div class="row"><label>Morceau <select id="pieces"></select></label><button id="bNew">Nouveau morceau</button><button id="bDel">Supprimer</button></div>
+<div class="row"><label>Titre <input id="title" type="text"></label><label>Temps par mesure <input id="beats" type="number" min="1" max="12"></label></div>
+<p class="mut">À vérifier sur la photo : la portée du haut (clé de sol 𝄞) se joue en général main droite, celle du bas (clé de fa 𝄢) main gauche. Les ♯ ou ♭ au début de chaque ligne (l’armure) s’appliquent à tout le morceau : saisissez la touche noire concernée.</p>
+<div class="row"><button id="bEntry" aria-pressed="false">Saisir ou corriger des notes</button></div>
+<div id="entry" hidden>
+<p class="mut">Choisissez la main, touchez les touches du clavier (une deuxième touche ajoute un accord, toucher à nouveau retire la note), puis choisissez la durée.</p>
+<div class="row" role="group" aria-label="Main"><button id="hR" aria-pressed="true">Main droite (D)</button><button id="hL" aria-pressed="false">Main gauche (G)</button></div>
+<div class="row"><label>Durée <select id="dur"><option value="0.5">croche (½ temps)</option><option value="1" selected>noire (1 temps)</option><option value="1.5">noire pointée (1 temps ½)</option><option value="2">blanche (2 temps)</option><option value="3">blanche pointée (3 temps)</option><option value="4">ronde (4 temps)</option></select></label></div>
+<p id="pend" aria-live="polite"></p>
+<div class="row"><button id="bAdd" class="p">Ajouter à la fin</button><button id="bRep">Remplacer le pas actuel</button><button id="bRest">Ajouter un silence</button><button id="bPop">Effacer le dernier pas</button></div>
+</div>
+<div id="steps" role="list" aria-label="Pas du morceau"></div>
+</section>
+
+<!-- ===== 3. Jouer ===== -->
+<section id="play" aria-labelledby="h3s"><h2 id="h3s">3. Jouer</h2>
+<div class="row" role="group" aria-label="Mode"><button data-mode="dec">Découverte</button><button data-mode="train">Entraînement</button><button data-mode="cont">Lecture continue</button></div>
+<p id="modeHelp" class="mut"></p>
+<svg id="staff" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Notes écrites du pas actuel"></svg>
+<p id="info" aria-live="polite"></p>
+<div id="kbWrap"><div id="kb" aria-label="Clavier de piano"></div></div>
+<div class="row"><button id="bStart" aria-label="Revenir au début">⏮</button><button id="bPrev">◀ Précédent</button><button id="bPlay" class="p">Lecture</button><button id="bNext">Suivant ▶</button></div>
+<div class="row"><span>Tempo</span><button id="tMinus" aria-label="Ralentir">−</button><output id="tempo" aria-live="polite"></output><button id="tPlus" aria-label="Accélérer">+</button>
+<label><input id="met" type="checkbox"> Métronome</label><label>Volume <input id="vol" type="range" min="0" max="1" step=".05"></label></div>
+<div class="row"><label><input id="loop" type="checkbox"> Répéter les mesures</label><label>de <input id="la" type="number" min="1" value="1"></label><label>à <input id="lb" type="number" min="1" value="1"></label></div>
+<details><summary>Réglages</summary>
+<div class="row"><label><input id="names" type="checkbox"> Noms des notes sur les touches</label><label>Notation <select id="nota"><option value="fr">Do, Ré, Mi</option><option value="en">C, D, E</option></select></label></div>
+<div class="row"><label><input id="fing" type="checkbox"> Doigtés (si saisis)</label><label>Clavier <select id="range"><option value="48-84">3 octaves</option><option value="36-96">5 octaves</option><option value="55-79">2 octaves</option></select></label><label>Taille <input id="zz" type="range" min=".85" max="1.4" step=".05"></label></div>
+</details>
+</section>
+</main>
+<script>
+/* ===== Données et réglages ===== */
+const $=i=>document.getElementById(i);
+const FR=['Do','Do♯','Ré','Ré♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'],EN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const DUR={0.5:'croche : ½ temps',1:'noire : 1 temps',1.5:'noire pointée : 1 temps ½',2:'blanche : 2 temps',3:'blanche pointée : 3 temps',4:'ronde : 4 temps'};
+// Un pas = [notes main droite (MIDI), notes main gauche, durée en temps, doigtés MD, incertain?]
+const DEMO={t:'Au clair de la lune (démo)',beats:4,s:[[[60],[48],1,[1]],[[60],[],1,[1]],[[60],[],1,[1]],[[62],[],1,[2]],[[64],[43],2,[3]],[[62],[],2,[2]],[[60],[48],1,[1]],[[64],[],1,[3]],[[62],[43],1,[2]],[[62],[],1,[2]],[[60],[48,52],4,[1]]]};
+let S={names:true,nota:'fr',fing:true,range:'48-84',tempo:60,vol:.6,met:true,z:1,mode:'dec'};
+let pieces={},P,key,cur=0,timer=null,hand=0,pend=[[],[]],entry=false,got=new Set();
+function save(){try{localStorage.setItem('pianoFacile',JSON.stringify({pieces,S,key}))}catch(e){}}
+try{const d=JSON.parse(localStorage.getItem('pianoFacile'));if(d){pieces=d.pieces||{};Object.assign(S,d.S);key=d.key}}catch(e){}
+pieces['démo']=structuredClone(DEMO);if(!pieces[key])key='démo';
+
+/* ===== MODULE RECONNAISSANCE AUTOMATIQUE (non inclus) =====
+   Aucune bibliothèque de lecture de partition fiable ne tient dans un fichier hors ligne.
+   Pour en brancher une (ex. Audiveris sur un serveur), demander d'abord le consentement avant tout envoi,
+   puis renvoyer des pas au format ci-dessus avec le 5e champ à true pour les notes douteuses :
+   elles s'affichent avec « ? » et le message « à vérifier ». */
+
+/* ===== Son ===== */
+let ac;
+function tone(m,dur=.6,g=1){ac=ac||new(window.AudioContext||webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),v=ac.createGain();
+o.type='triangle';o.frequency.value=440*2**((m-69)/12);v.gain.setValueAtTime(Math.max(.0001,S.vol*.35*g),t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+dur)}
+const click=a=>tone(a?100:93,.06,.8);
+
+/* ===== Outils ===== */
+const black=m=>[1,3,6,8,10].includes(m%12);
+const nm=(m,o)=>(S.nota=='fr'?FR:EN)[m%12]+(o?Math.floor(m/12)-(S.nota=='fr'?2:1):'');
+const list=a=>a.length?a.map(m=>nm(m,1)).join(' + '):'rien';
+const startBeat=i=>P.s.slice(0,i).reduce((a,s)=>a+s[2],0);
+const meas=i=>Math.floor(startBeat(i)/P.beats+1e-9)+1;
+
+/* ===== Clavier visuel ===== */
+function buildKb(){const[lo,hi]=S.range.split('-').map(Number),kb=$('kb');kb.innerHTML='';
+let whites=[];for(let m=lo;m<=hi;m++)if(!black(m))whites.push(m);const W=100/whites.length;kb.style.width=Math.max(whites.length*2.4,0)+'rem';kb.style.minWidth='100%';
+for(let m=lo;m<=hi;m++){const b=document.createElement('button'),bl=black(m),i=whites.filter(x=>x<m).length;
+b.className='k '+(bl?'b':'w');b.dataset.m=m;b.style.left=(bl?i*W-W*.3:i*W)+'%';b.style.width=(bl?W*.6:W)+'%';b.onclick=()=>press(m);kb.appendChild(b)}}
+function paintKb(){const s=P.s[cur]||[[],[]];document.querySelectorAll('.k').forEach(k=>{const m=+k.dataset.m,r=(entry?pend[0]:s[0]).includes(m),l=(entry?pend[1]:s[1]).includes(m);
+k.classList.toggle('r',r);k.classList.toggle('l',l&&!r);k.classList.toggle('hit',got.has(m));
+const f=!entry&&r&&S.fing&&s[3]?s[3][s[0].indexOf(m)]:'';
+k.innerHTML=(f?'<span>doigt '+f+'</span>':'')+(r?'<b>D</b>':l?'<b>G</b>':'')+(S.names?'<span>'+nm(m,0)+'</span>':'');
+k.setAttribute('aria-label',nm(m,1)+(r?', main droite':l?', main gauche':''))})}
+
+/* ===== Portée du pas actuel ===== */
+function staff(){const s=P.s[cur];let h='';const L=(y)=>`<line x1="40" x2="230" y1="${y}" y2="${y}" stroke="currentColor"/>`;
+for(let y=20;y<=60;y+=10)h+=L(y);for(let y=90;y<=130;y+=10)h+=L(y);
+h+='<text x="2" y="62" font-size="46" fill="currentColor">𝄞</text><text x="4" y="122" font-size="36" fill="currentColor">𝄢</text><text x="200" y="14" font-size="11" fill="var(--r)">MD</text><text x="200" y="148" font-size="11" fill="var(--l)">MG</text>';
+if(s){[0,1].forEach(hd=>s[hd].forEach((m,j)=>{const d=(Math.floor(m/12)-1)*7+[0,0,1,1,2,3,3,4,4,5,5,6][m%12],y=hd?130-(d-18)*5:60-(d-30)*5,x=130+(j%2)*14,c=hd?'var(--l)':'var(--r)';
+const lo=hd?140:70,hi=hd?80:10;for(let yy=lo;yy<=y;yy+=10)h+=`<line x1="${x-11}" x2="${x+11}" y1="${yy}" y2="${yy}" stroke="currentColor"/>`;for(let yy=hi;yy>=y;yy-=10)h+=`<line x1="${x-11}" x2="${x+11}" y1="${yy}" y2="${yy}" stroke="currentColor"/>`;
+h+=`<ellipse cx="${x}" cy="${y}" rx="6.5" ry="4.6" stroke="${c}" stroke-width="2" fill="${s[2]<2?c:'none'}"/>`;if(s[2]<4)h+=`<line x1="${x+6}" x2="${x+6}" y1="${y}" y2="${y-28}" stroke="${c}" stroke-width="1.5"/>`;
+if(black(m))h+=`<text x="${x-20}" y="${y+5}" font-size="14" fill="${c}">♯</text>`}))}
+$('staff').innerHTML=h}
+
+/* ===== Affichage général ===== */
+function render(){const n=P.s.length;$('title').value=P.t;$('beats').value=P.beats;$('tempo').value=S.tempo+' battements/min';
+$('pieces').innerHTML=Object.keys(pieces).map(k=>`<option value="${k}"${k==key?' selected':''}>${pieces[k].t}</option>`).join('');
+$('steps').innerHTML=P.s.map((s,i)=>`<button role="listitem" class="st${i==cur?' cur':''}" data-i="${i}" aria-current="${i==cur}">${s[4]?'? ':''}${(s[0][0]??s[1][0])!=null?nm(s[0][0]??s[1][0],0):'silence'}<br>m.${meas(i)}</button>`).join('');
+document.querySelectorAll('.st').forEach(b=>b.onclick=()=>go(+b.dataset.i,true));
+const s=P.s[cur];if(!n)$('info').textContent='Ce morceau est vide. Appuyez sur « Saisir ou corriger des notes » pour l’écrire.';
+else if(s)$('info').textContent=`Mesure ${meas(cur)}, pas ${cur+1} sur ${n}. `+(s[0].length||s[1].length?`Main droite : ${list(s[0])}. Main gauche : ${list(s[1])}. Durée : ${DUR[s[2]]||s[2]+' temps'}.`:`Silence : ne jouez rien pendant ${s[2]} temps.`)+(s[4]?' Note à vérifier sur la photo.':'');
+document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode==S.mode));
+$('modeHelp').textContent={dec:'Écoutez et regardez chaque pas lentement. « Lecture » avance tout seul à mi-tempo.',train:'Jouez les touches colorées sur le clavier ci-dessous. Le morceau avance quand c’est juste, sans aucune pénalité.',cont:'Le curseur suit le tempo et le métronome marque les temps.'}[S.mode];
+$('bPlay').textContent=S.mode=='train'?'Écouter ce pas':timer?'Pause':'Lecture';
+staff();paintKb();showPend()}
+function showPend(){$('pend').textContent=entry?`En cours : main droite ${list(pend[0])}, main gauche ${list(pend[1])}.`:''}
+
+/* ===== Navigation et modes ===== */
+function bounds(){if(!$('loop').checked)return[0,P.s.length-1];const a=+$('la').value,b=+$('lb').value;let f=P.s.findIndex((_,i)=>meas(i)>=a),l=-1;P.s.forEach((_,i)=>{if(meas(i)<=b)l=i});return f<0||l<f?[0,P.s.length-1]:[f,l]}
+function playStep(k=1){const s=P.s[cur];if(s)[...s[0],...s[1]].forEach(m=>tone(m,Math.max(.35,s[2]*60/S.tempo*k)))}
+function go(i,snd){if(!P.s.length)return;cur=Math.max(0,Math.min(P.s.length-1,i));got.clear();render();if(snd&&S.mode!='cont')playStep()}
+function next(){const[f,l]=bounds();if(cur>=l||cur<f){if($('loop').checked){go(f,S.mode!='cont');return true}if(cur>=P.s.length-1){stop();$('info').textContent='Fin du morceau. Bravo d’être allé jusqu’au bout !';return false}}go(cur+1,S.mode!='cont');return true}
+function tick(){const k=S.mode=='dec'?2:1,spb=60/S.tempo*k*1000,s=P.s[cur];playStep(k);
+if(S.met&&S.mode=='cont'){const b0=startBeat(cur);for(let b=Math.ceil(b0-1e-9);b<b0+s[2]-1e-9;b++)setTimeout(()=>click(b%P.beats==0),(b-b0)*spb)}
+timer=setTimeout(()=>{if(next())tick()},s[2]*spb)}
+function stop(){clearTimeout(timer);timer=null;render()}
+function press(m){tone(m);if(entry){const a=pend[hand],i=a.indexOf(m);i<0?a.push(m):a.splice(i,1);a.sort((x,y)=>x-y);paintKb();showPend();return}
+if(S.mode!='train'||!P.s[cur])return;const need=[...P.s[cur][0],...P.s[cur][1]];
+if(need.includes(m)){got.add(m);paintKb();if(need.every(x=>got.has(x))){$('info').textContent='Juste ! On passe au pas suivant.';setTimeout(next,600)}}
+else $('info').textContent=`Vous avez joué ${nm(m,1)}. Cherchez la touche marquée ${P.s[cur][0].length?'D':'G'} : ${list([...need])}.`}
+
+/* ===== Saisie ===== */
+function edit(fn){fn();save();render()}
+$('bEntry').onclick=()=>{entry=!entry;stop();$('bEntry').setAttribute('aria-pressed',entry);$('entry').hidden=!entry;pend=[[],[]];render()};
+$('hR').onclick=()=>{hand=0;$('hR').setAttribute('aria-pressed',true);$('hL').setAttribute('aria-pressed',false)};
+$('hL').onclick=()=>{hand=1;$('hL').setAttribute('aria-pressed',true);$('hR').setAttribute('aria-pressed',false)};
+const newStep=()=>[pend[0],pend[1],+$('dur').value,[]];
+$('bAdd').onclick=()=>{if(!pend[0].length&&!pend[1].length){$('pend').textContent='Touchez au moins une touche, ou utilisez « Ajouter un silence ».';return}edit(()=>{P.s.push(newStep());cur=P.s.length-1;pend=[[],[]]})};
+$('bRep').onclick=()=>P.s[cur]&&edit(()=>{P.s[cur]=newStep();pend=[[],[]]});
+$('bRest').onclick=()=>edit(()=>{P.s.push([[],[],+$('dur').value,[]]);cur=P.s.length-1});
+$('bPop').onclick=()=>edit(()=>{P.s.pop();cur=Math.min(cur,Math.max(0,P.s.length-1))});
+$('title').onchange=e=>edit(()=>P.t=e.target.value||'Sans titre');
+$('beats').onchange=e=>edit(()=>P.beats=Math.max(1,+e.target.value||4));
+$('pieces').onchange=e=>{stop();key=e.target.value;P=pieces[key];cur=0;save();render()};
+$('bNew').onclick=()=>{stop();key='m'+Date.now();pieces[key]={t:'Nouveau morceau',beats:4,s:[]};P=pieces[key];cur=0;if(!entry)$('bEntry').click();save();render();$('title').focus()};
+$('bDel').onclick=()=>{if(key=='démo'){pieces['démo']=structuredClone(DEMO);P=pieces[key];cur=0;save();render();$('info').textContent='La démo a été remise à zéro.';return}
+if(confirm('Supprimer « '+P.t+' » ?')){delete pieces[key];key='démo';P=pieces[key];cur=0;save();render()}};
+
+/* ===== Image ===== */
+let rot=0;const img=$('img');
+function imgStyle(){img.style.width=$('zoom').value+'%';img.style.transform=`rotate(${rot}deg)`;img.style.filter=`grayscale(1) contrast(${$('con').value})`}
+['fCam','fFile'].forEach(id=>$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;img.onload=()=>{img.hidden=false;$('noImg').hidden=true};
+img.onerror=()=>{$('noImg').hidden=false;$('noImg').textContent='Cette image ne peut pas être ouverte. Essayez une photo JPEG ou PNG.'};img.src=URL.createObjectURL(f);imgStyle()});
+$('bCam').onclick=()=>$('fCam').click();$('bFile').onclick=()=>$('fFile').click();
+$('bRot').onclick=()=>{rot=(rot+90)%360;imgStyle()};$('con').oninput=$('zoom').oninput=imgStyle;
+
+/* ===== Commandes de lecture et réglages ===== */
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{stop();S.mode=b.dataset.mode;save();render()});
+$('bPlay').onclick=()=>{if(entry)$('bEntry').click();if(S.mode=='train')return playStep();if(timer)return stop();if(!P.s.length)return;timer=1;render();tick()};
+$('bPrev').onclick=()=>{stop();go(cur-1,true)};$('bNext').onclick=()=>{stop();next()};$('bStart').onclick=()=>{stop();go(bounds()[0],true)};
+const setT=d=>{S.tempo=Math.max(30,Math.min(160,S.tempo+d));save();$('tempo').value=S.tempo+' battements/min'};
+$('tMinus').onclick=()=>setT(-5);$('tPlus').onclick=()=>setT(5);
+const bind=(id,k,ev='change',f=e=>e.checked)=>{const e=$(id);e.type=='checkbox'?e.checked=S[k]:e.value=S[k];e.addEventListener(ev,()=>{S[k]=e.type=='checkbox'?e.checked:e.type=='range'?+e.value:e.value;save();
+if(k=='range')buildKb();if(k=='z')document.documentElement.style.setProperty('--z',S.z);render()})};
+bind('met','met');bind('vol','vol','input');bind('names','names');bind('nota','nota');bind('fing','fing');bind('range','range');bind('zz','z','input');
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowRight')$('bNext').click();else if(e.key=='ArrowLeft')$('bPrev').click();else if(e.key==' '&&e.target==document.body){e.preventDefault();$('bPlay').click()}});
+
+document.documentElement.style.setProperty('--z',S.z);P=pieces[key];buildKb();render();
+</script></body></html>
