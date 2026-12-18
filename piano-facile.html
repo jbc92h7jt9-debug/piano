@@ -139,7 +139,7 @@ $('staff').innerHTML=h}
 
 /* ===== Affichage général ===== */
 function render(){const n=P.s.length;$('title').value=P.t;$('beats').value=P.beats;$('tempo').value=S.tempo+' battements/min';
-$('pieces').innerHTML=Object.keys(pieces).map(k=>`<option value="${k}"${k==key?' selected':''}>${pieces[k].t}</option>`).join('');
+const pieceSelect=$('pieces');pieceSelect.replaceChildren();Object.keys(pieces).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=pieces[k].t;o.selected=k==key;pieceSelect.appendChild(o)});
 $('steps').innerHTML=P.s.map((s,i)=>`<button role="listitem" class="st${i==cur?' cur':''}" data-i="${i}" aria-current="${i==cur}">${s[4]?'? ':''}${(s[0][0]??s[1][0])!=null?nm(s[0][0]??s[1][0],0):'silence'}<br>m.${meas(i)}</button>`).join('');
 document.querySelectorAll('.st').forEach(b=>b.onclick=()=>go(+b.dataset.i,true));
 const s=P.s[cur];if(!n)$('info').textContent='Ce morceau est vide. Appuyez sur « Saisir ou corriger des notes » pour l’écrire.';
